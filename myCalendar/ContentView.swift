@@ -1,21 +1,38 @@
-//
-//  ContentView.swift
-//  myCalendar
-//
-//  Created by İclal Horuz on 29.11.2025.
-//
-
 import SwiftUI
+import EventKit
 
 struct ContentView: View {
+    @State private var statusMessage = "İzin durumu kontrol ediliyor..."
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
+        VStack(spacing: 20) {
+            Image(systemName: "calendar.badge.plus")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Text("Widget Kurulumu")
+                .font(.title)
+            Text(statusMessage)
+                .foregroundStyle(.secondary)
         }
         .padding()
+        .onAppear {
+            requestAccess()
+        }
+    }
+    
+    func requestAccess() {
+        let store = EKEventStore()
+        
+        // macOS 14 (Sonoma) ve sonrası için tam erişim isteği
+        store.requestFullAccessToEvents { granted, error in
+            DispatchQueue.main.async {
+                if granted {
+                    statusMessage = "✅ İzin Verildi! Artık Widget ekleyebilirsin."
+                } else {
+                    statusMessage = "❌ İzin Reddedildi. Ayarlardan izin ver."
+                }
+            }
+        }
     }
 }
 
